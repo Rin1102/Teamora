@@ -10,10 +10,12 @@
     </div>
 </div>
 
+{# Le même formulaire permet de modifier les données ou d’envoyer une nouvelle photo. #}
 <div class="profile-page">
     {{ form_start(form, {attr: {class: 'rh-profile-form'}}) }}
     {{ form_errors(form) }}
 
+    {# Affiche la photo actuelle ou l’image par défaut. #}
     <section class="profile-card profile-identity">
         <div class="profile-avatar">
             {% if user.profilePhoto %}
@@ -28,14 +30,18 @@
                 <span>Changer la photo</span>
             </label>
         </div>
+
+        {# Ce bouton distingue l’enregistrement de la photo des autres modifications. #}
         <button class="profile-photo-save" name="save_photo" value="1" type="submit" hidden>
             <i class="bi bi-check-lg"></i>
             <span>Enregistrer la photo</span>
         </button>
+
         <div class="form-error-message">{{ form_errors(form.photo) }}</div>
         <small class="form-help" id="photo-name"></small>
     </section>
 
+    {# Informations provenant de l’entité User. #}
     <section class="profile-card">
         <h2><i class="bi bi-person-badge"></i> Informations personnelles</h2>
         <div class="profile-form-grid">
@@ -47,6 +53,7 @@
         {{ form_errors(form.password) }}
     </section>
 
+    {# Informations provenant de l’entité Entreprise liée au RH. #}
     <section class="profile-card">
         <h2><i class="bi bi-building"></i> Informations de l’entreprise</h2>
         <div class="profile-form-grid">
@@ -59,12 +66,14 @@
     </section>
 
     {{ form_rest(form) }}
+
     <div class="profile-actions">
         <button class="btn" type="submit"><i class="bi bi-check2-circle"></i> Enregistrer les modifications</button>
     </div>
     {{ form_end(form) }}
 </div>
 
+{# Aperçu local de la photo sélectionnée avant son enregistrement. #}
 <script>
     (function () {
         const input = document.querySelector('.profile-photo-input');
@@ -72,12 +81,14 @@
         const label = document.getElementById('photo-name');
         const saveButton = document.querySelector('.profile-photo-save');
         if (!input || !saveButton) return;
+
         input.addEventListener('change', function () {
             const file = input.files[0];
             if (!file) {
                 saveButton.hidden = true;
                 return;
             }
+
             img.src = URL.createObjectURL(file);
             const mb = (file.size / 1048576).toFixed(1);
             label.textContent = file.name + ' (' + mb + ' Mo)';

@@ -1,26 +1,75 @@
 {% extends 'base.html.twig' %}
+
 {% block title %}Départements{% endblock %}
+
 {% block content %}
-<header class="page-head"><div><h1>Départements</h1><p class="muted">{{ departments|length }} département(s)</p></div>
-<a class="btn" href="{{ path('department_new') }}"><i class="bi bi-plus"></i> Ajouter un département</a></header>
-{% if departments %}
-<div class="department-grid">{% for d in departments %}
-<article class="department-card">
-  <div class="department-cover">
-    {% if d.photo %}<img src="{{ asset('uploads/departments/' ~ d.photo) }}" alt="{{ d.name }}">
-    {% else %}<div class="department-cover-placeholder"><span><i class="bi bi-building"></i></span></div>{% endif %}
-    <span class="department-count"><i class="bi bi-people"></i> {{ d.employees|length }}</span>
-  </div>
-  <div class="department-card-body">
-    <h2>{{ d.name }}</h2>
-    {% if d.description %}<p class="department-description">{{ d.description }}</p>{% endif %}
-    <div class="department-manager"><span><i class="bi bi-person-badge"></i></span><div><small>Responsable</small><strong>{{ d.manager ? d.manager.fullName : 'Non renseigné' }}</strong></div></div>
-    <div class="department-card-actions">
-      <a class="btn ghost" href="{{ path('department_edit', {id: d.id}) }}"><i class="bi bi-pencil"></i> Modifier</a>
-      <form method="post" action="{{ path('department_delete', {id: d.id}) }}" onsubmit="return confirm('Supprimer ce département ?')"><input type="hidden" name="_token" value="{{ csrf_token('del' ~ d.id) }}"><button class="department-delete" type="submit" title="Supprimer"><i class="bi bi-trash"></i></button></form>
+{# En-tête avec le nombre de départements et le lien de création. #}
+<header class="page-head">
+    <div>
+        <h1>Départements</h1>
+        <p class="muted">{{ departments|length }} département(s)</p>
     </div>
-  </div>
-</article>
-{% endfor %}</div>
-{% else %}<section class="card empty"><img src="{{ asset('img/ill_hr.png') }}" alt=""><p>Créez votre premier département.</p></section>{% endif %}
+
+    <a class="btn" href="{{ path('department_new') }}">
+        <i class="bi bi-plus"></i> Ajouter un département
+    </a>
+</header>
+
+{% if departments %}
+{# Grille construite à partir de la liste envoyée par findBy(). #}
+<div class="department-grid">
+{% for department in departments %}
+    <article class="department-card">
+        <div class="department-cover">
+            {% if department.photo %}
+                <img src="{{ asset('uploads/departments/' ~ department.photo) }}" alt="{{ department.name }}">
+            {% else %}
+                <div class="department-cover-placeholder">
+                    <span><i class="bi bi-building"></i></span>
+                </div>
+            {% endif %}
+
+            <span class="department-count">
+                <i class="bi bi-people"></i> {{ department.employees|length }}
+            </span>
+        </div>
+
+        <div class="department-card-body">
+            <h2>{{ department.name }}</h2>
+
+            {% if department.description %}
+                <p class="department-description">{{ department.description }}</p>
+            {% endif %}
+
+            <div class="department-manager">
+                <span><i class="bi bi-person-badge"></i></span>
+                <div>
+                    <small>Responsable</small>
+                    <strong>{{ department.manager ? department.manager.fullName : 'Non renseigné' }}</strong>
+                </div>
+            </div>
+
+            {# Actions de modification et suppression du département. #}
+            <div class="department-card-actions">
+                <a class="btn ghost" href="{{ path('department_edit', {id: department.id}) }}">
+                    <i class="bi bi-pencil"></i> Modifier
+                </a>
+
+                <form method="post" action="{{ path('department_delete', {id: department.id}) }}" onsubmit="return confirm('Supprimer ce département ?')">
+                    <input type="hidden" name="_token" value="{{ csrf_token('del' ~ department.id) }}">
+                    <button class="department-delete" type="submit" title="Supprimer">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </article>
+{% endfor %}
+</div>
+{% else %}
+    <section class="card empty">
+        <img src="{{ asset('img/ill_hr.png') }}" alt="">
+        <p>Créez votre premier département.</p>
+    </section>
+{% endif %}
 {% endblock %}
